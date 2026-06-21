@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מונדיאל 2026 – ניחושים</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f4f2; color: #222; direction: rtl; }
+  a { color: inherit; text-decoration: none; }
+
+  .header { background: #1a472a; color: white; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+  .header h1 { font-size: 18px; font-weight: 600; }
+  .header .badge { background: #f4c430; color: #1a472a; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+  .header .user-pill { margin-right: auto; background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
+
+  .nav { display: flex; background: white; border-bottom: 1px solid #e5e5e5; overflow-x: auto; }
+  .nav button { padding: 13px 20px; font-size: 14px; border: none; background: none; cursor: pointer; color: #666; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .nav button.active { color: #1a472a; border-bottom-color: #1a472a; font-weight: 600; }
+
+  .page { display: none; padding: 16px; max-width: 680px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .card { background: white; border: 1px solid #e8e8e8; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .card-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: #111; }
+
+  .match-card { border-right: 4px solid #1a472a; }
+  .match-card.live { border-right-color: #e24b4a; }
+  .match-card.finished { border-right-color: #999; }
+
+  .match-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .match-teams { font-size: 15px; font-weight: 600; }
+  .match-vs { font-size: 12px; color: #999; margin: 0 4px; }
+  .match-meta { font-size: 12px; color: #888; margin-top: 3px; }
+  .score-pill { background: #eef7ee; color: #1a472a; font-weight: 700; padding: 3px 10px; border-radius: 20px; font-size: 13px; }
+  .live-badge { background: #fde8e8; color: #c41e3a; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #c41e3a; animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .pred-btns { display: flex; gap: 6px; margin-top: 12px; }
+  .pred-btn { flex: 1; padding: 8px 4px; border: 1px solid #ddd; border-radius: 8px; background: none; cursor: pointer; font-size: 12px; color: #555; transition: all 0.15s; text-align: center; }
+  .pred-btn:hover { background: #f5f5f5; }
+  .pred-btn.selected-home { background: #1a472a; color: white; border-color: #1a472a; font-weight: 600; }
+  .pred-btn.selected-draw { background: #555; color: white; border-color: #555; font-weight: 600; }
+  .pred-btn.selected-away { background: #c41e3a; color: white; border-color: #c41e3a; font-weight: 600; }
+  .pred-btn.correct { background: #eef7ee; border-color: #3b6d11; color: #3b6d11; font-weight: 600; }
+  .pred-btn.wrong { background: #fde8e8; border-color: #c41e3a; color: #c41e3a; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat { background: #f8f8f6; border-radius: 10px; padding: 14px; text-align: center; }
+  .stat-n { font-size: 24px; font-weight: 700; color: #1a472a; }
+  .stat-l { font-size: 12px; color: #777; margin-top: 2px; }
+
+  .lb-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .lb-row:last-child { border: none; }
+  .rank-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #f0f0f0; color: #666; flex-shrink: 0; }
+  .rank-circle.r1 { background: #ffd700; color: #7a5c00; }
+  .rank-circle.r2 { background: #c0c0c0; color: #444; }
+  .rank-circle.r3 { background: #cd7f32; color: #5a3010; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: #e6f1fb; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #185fa5; flex-shrink: 0; }
+  .lb-info { flex: 1; min-width: 0; }
+  .lb-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-email { font-size: 12px; color: #888; }
+  .lb-pts { font-size: 18px; font-weight: 700; color: #1a472a; }
+  .change { font-size: 11px; padding: 2px 7px; border-radius: 20px; margin-top: 2px; display: inline-block; }
+  .ch-up { background: #eef7ee; color: #3b6d11; }
+  .ch-dn { background: #fde8e8; color: #c41e3a; }
+  .ch-eq { background: #f0f0f0; color: #888; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label { font-size: 13px; color: #555; display: block; margin-bottom: 5px; }
+  .form-group input { width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid #ddd; border-radius: 8px; direction: rtl; }
+  .form-group input:focus { outline: none; border-color: #1a472a; }
+  .btn-main { background: #1a472a; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
+  .btn-main:hover { background: #0f3520; }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .f-btn { padding: 5px 14px; border: 1px solid #ddd; border-radius: 20px; background: none; font-size: 12px; cursor: pointer; color: #666; }
+  .f-btn.active { background: #1a472a; color: white; border-color: #1a472a; font-weight: 600; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1a472a; color: white; padding: 10px 22px; border-radius: 30px; font-size: 14px; z-index: 999; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  .loading { text-align: center; padding: 40px; color: #888; font-size: 14px; }
+  .spinner { display: inline-block; width: 24px; height: 24px; border: 2px solid #ddd; border-top-color: #1a472a; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty { text-align: center; padding: 40px; color: #999; font-size: 14px; }
+
+  .section-note { font-size: 12px; color: #888; text-align: center; margin-top: 8px; }
+
+  .env-box { background: #1a1a1a; color: #7eff7e; font-family: monospace; font-size: 13px; padding: 16px; border-radius: 8px; margin-top: 12px; white-space: pre; overflow-x: auto; }
+
+  @media (max-width: 480px) {
+    .pred-btns { flex-direction: column; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-n { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span style="font-size:22px">⚽</span>
+  <h1>מונדיאל 2026 – ניחושים</h1>
+  <span class="badge">FIFA WC 2026</span>
+  <div class="user-pill" id="user-pill" onclick="logout()" style="display:none">👋 <span id="user-name-pill"></span> (התנתק/י)</div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="nav('matches',this)">⚽ משחקים</button>
+  <button onclick="nav('leaderboard',this)">🏆 דירוג</button>
+  <button onclick="nav('register',this)" id="nav-reg">✉️ הצטרף/י</button>
+  <button onclick="nav('admin',this)">⚙️ ניהול</button>
+</div>
+
+<!-- MATCHES -->
+<div id="page-matches" class="page active">
+  <div id="no-login" class="card" style="text-align:center; padding:24px; display:none">
+    <p style="font-size:22px; margin-bottom:8px">🔒</p>
+    <p style="font-weight:600; margin-bottom:6px">התחבר/י כדי לנחש</p>
+    <p style="font-size:13px; color:#888; margin-bottom:16px">הירשם/י עם כתובת האימייל של העבודה</p>
+    <button class="btn-main" onclick="nav('register', document.querySelectorAll('.nav button')[2])" style="max-width:180px; margin:0 auto">הירשם/י עכשיו</button>
+  </div>
+  <div id="matches-wrap">
+    <div id="my-stats" class="stats-row" style="display:none">
+      <div class="stat"><div class="stat-n" id="s-correct">0</div><div class="stat-l">נכונים ✓</div></div>
+      <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">סה"כ ניחשתי</div></div>
+      <div class="stat"><div class="stat-n" id="s-rank">#-</div><div class="stat-l">מיקום שלי</div></div>
+    </div>
+    <div class="filter-row">
+      <button class="f-btn active" onclick="setFilter('all',this)">הכל</button>
+      <button class="f-btn" onclick="setFilter('today',this)">היום</button>
+      <button class="f-btn" onclick="setFilter('upcoming',this)">עתידיים</button>
+      <button class="f-btn" onclick="setFilter('finished',this)">הסתיימו</button>
+    </div>
+    <div id="matches-list"><div class="loading"><span class="spinner"></span> טוען משחקים...</div></div>
+    <p class="section-note">📡 תוצאות מתעדכנות אוטומטית מ-API של FIFA</p>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="page-leaderboard" class="page">
+  <div class="card">
+    <div class="card-title">🏆 טבלת דירוג</div>
+    <div id="lb-list"><div class="loading"><span class="spinner"></span> טוען...</div></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-title" style="font-size:13px; color:#666">📧 דוגמת מייל התראה</div>
+    <div style="background:#f8f8f6; border-radius:8px; padding:14px; border-right:3px solid #1a472a; font-size:13px">
+      <div style="color:#888; margin-bottom:6px">מאת: mundial2026@yourcompany.co.il</div>
+      <div style="font-weight:600; margin-bottom:6px">🎉 עלית מקום בדירוג! אתה כעת #2</div>
+      <div style="color:#666; font-size:12px">היי [שם], ניחוש נכון על ספרד מול ערב הסעודית הכניס לך 3 נקודות נוספות. בוא/י לנחש את המשחק הבא ›</div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+  <div class="card" id="reg-form-card">
+    <div class="card-title">הצטרף/י לתחרות הניחושים 🎯</div>
+    <p style="font-size:13px; color:#888; margin-bottom:16px">הירשם/י עם מייל העבודה שלך כדי לנחש, לצבור נקודות ולקבל עדכוני דירוג</p>
+    <div class="form-group">
+      <label>שם מלא</label>
+      <input type="text" id="reg-name" placeholder="ישראל ישראלי">
+    </div>
+    <div class="form-group">
+      <label>אימייל העבודה</label>
+      <input type="email" id="reg-email" placeholder="israel@yourcompany.co.il">
+    </div>
+    <div class="form-group">
+      <label>מחלקה (אופציונלי)</label>
+      <input type="text" id="reg-dept" placeholder="שיווק / פיתוח / כספים...">
+    </div>
+    <button class="btn-main" onclick="register()">הצטרף/י ⚽</button>
+  </div>
+  <div class="card" id="reg-success" style="display:none; text-align:center; padding:24px">
+    <p style="font-size:36px; margin-bottom:8px">🎉</p>
+    <p style="font-size:16px; font-weight:600; margin-bottom:6px">ברוכ/ה הבאה לתחרות!</p>
+    <p style="font-size:13px; color:#888; margin-bottom:16px">נשלח אליך אימייל אישור. עכשיו תוכל/י לנחש!</p>
+    <button class="btn-main" onclick="nav('matches',document.querySelectorAll('.nav button')[0])" style="max-width:200px; margin:0 auto">לנחש עכשיו ›</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="card">
+    <div class="card-title">⚙️ הגדרות שרת ומיילים</div>
+    <p style="font-size:13px; color:#666; margin-bottom:14px">הגדר את קובץ <code style="background:#f0f0f0; padding:2px 5px; border-radius:4px">.env</code> בשרת עם הפרטים הבאים:</p>
+    <div class="env-box">SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=mundial2026@yourcompany.co.il
+SMTP_PASS=your_app_password_here
+SITE_URL=https://mundial.yourcompany.co.il
+ADMIN_KEY=mundial2026admin
+PORT=3000</div>
+    <p style="font-size:12px; color:#888; margin-top:10px">📡 תוצאות המונדיאל נשלפות אוטומטית, ללא מפתח API, מתוך מאגר נתונים ציבורי וחינמי: <a href="https://github.com/openfootball/worldcup.json" style="color:#1a472a">openfootball/worldcup.json</a></p>
+  </div>
+  <div class="card">
+    <div class="card-title">👥 משתתפים רשומים</div>
+    <div id="admin-users"><div class="loading"><span class="spinner"></span> טוען...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🚀 הנחיות הפעלה</div>
+    <div style="font-size:13px; color:#555; line-height:1.8">
+      <div><strong>1.</strong> הורד את תיקיית <code style="background:#f0f0f0;padding:1px 4px;border-radius:3px">mundial-server</code></div>
+      <div><strong>2.</strong> צור קובץ <code style="background:#f0f0f0;padding:1px 4px;border-radius:3px">.env</code> עם הפרטים למעלה</div>
+      <div><strong>3.</strong> הרץ: <code style="background:#f0f0f0;padding:1px 4px;border-radius:3px">npm install && node server.js</code></div>
+      <div><strong>4.</strong> פתח בדפדפן: <code style="background:#f0f0f0;padding:1px 4px;border-radius:3px">http://localhost:3000</code></div>
+      <div style="margin-top:10px; padding:10px; background:#fffbea; border-radius:8px; border-right:3px solid #f4c430">
+        💡 לאירוח: העלה לשרת Linux עם Node.js, או שירות כמו <strong>Railway</strong>, <strong>Render</strong> או <strong>Heroku</strong> בחינם.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API = '';  // same origin
+let currentUser = null;
+let allMatches = [];
+let myPredictions = {};
+let currentFilter = 'all';
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function nav(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (page === 'matches') loadMatches();
+  if (page === 'leaderboard') loadLeaderboard();
+  if (page === 'admin') loadAdminUsers();
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMatches();
+}
+
+function loadUser() {
+  try {
+    const u = localStorage.getItem('mundial_user');
+    if (u) currentUser = JSON.parse(u);
+  } catch(e) {}
+  updateUserUI();
+}
+
+function updateUserUI() {
+  const pill = document.getElementById('user-pill');
+  const navReg = document.getElementById('nav-reg');
+  if (currentUser) {
+    pill.style.display = 'flex';
+    document.getElementById('user-name-pill').textContent = currentUser.name;
+    navReg.textContent = '✅ ' + currentUser.name.split(' ')[0];
+  } else {
+    pill.style.display = 'none';
+    navReg.textContent = '✉️ הצטרף/י';
+  }
+}
+
+function logout() {
+  if (!confirm('להתנתק?')) return;
+  localStorage.removeItem('mundial_user');
+  currentUser = null;
+  updateUserUI();
+  loadMatches();
+  toast('התנתקת');
+}
+
+async function loadMatches() {
+  if (!currentUser) {
+    document.getElementById('no-login').style.display = 'block';
+    document.getElementById('matches-wrap').style.display = 'none';
+    return;
+  }
+  document.getElementById('no-login').style.display = 'none';
+  document.getElementById('matches-wrap').style.display = 'block';
+
+  try {
+    const [matchesRes, predsRes] = await Promise.all([
+      fetch(API + '/api/matches').then(r => r.json()),
+      fetch(API + '/api/my-predictions?email=' + encodeURIComponent(currentUser.email)).then(r => r.json())
+    ]);
+    allMatches = matchesRes;
+    myPredictions = predsRes;
+    renderMatches();
+    updateStats();
+  } catch(e) {
+    document.getElementById('matches-list').innerHTML = '<div class="empty">⚠️ שגיאה בטעינת משחקים</div>';
+  }
+}
+
+function renderMatches() {
+  const todayStr = new Date().toISOString().split('T')[0];
+  const filtered = allMatches.filter(m => {
+    const d = m.date.split('T')[0];
+    if (currentFilter === 'today') return d === todayStr;
+    if (currentFilter === 'upcoming') return m.status === 'upcoming';
+    if (currentFilter === 'finished') return m.status === 'finished';
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    document.getElementById('matches-list').innerHTML = '<div class="empty">אין משחקים בקטגוריה זו</div>';
+    return;
+  }
+
+  document.getElementById('matches-list').innerHTML = filtered.map(m => {
+    const pred = myPredictions[m.id];
+    const canPredict = m.status === 'upcoming';
+    const d = new Date(m.date).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+    const homeCorrect = m.status === 'finished' && pred === 'home' && m.result === 'home';
+    const drawCorrect = m.status === 'finished' && pred === 'draw' && m.result === 'draw';
+    const awayCorrect = m.status === 'finished' && pred === 'away' && m.result === 'away';
+    const homeWrong   = m.status === 'finished' && pred === 'home' && m.result !== 'home';
+    const drawWrong   = m.status === 'finished' && pred === 'draw' && m.result !== 'draw';
+    const awayWrong   = m.status === 'finished' && pred === 'away' && m.result !== 'away';
+
+    const cls = m.status === 'live' ? 'live' : m.status === 'finished' ? 'finished' : '';
+
+    return `<div class="card match-card ${cls}">
+      <div class="match-row">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+            <span style="font-size:11px;background:#f0f0f0;padding:2px 6px;border-radius:4px;color:#666">${m.group}</span>
+            ${m.status === 'live' ? '<span class="live-badge"><span class="live-dot"></span>LIVE</span>' : ''}
+            ${m.status === 'finished' && m.score ? `<span class="score-pill">${m.score}</span>` : ''}
+          </div>
+          <div class="match-teams">${m.homeFlag || ''} ${m.home} <span class="match-vs">נגד</span> ${m.away} ${m.awayFlag || ''}</div>
+          <div class="match-meta">${d}</div>
+        </div>
+        ${pred ? `<div style="font-size:20px">${(homeCorrect||drawCorrect||awayCorrect)?'✅':'❌'}</div>` : ''}
+      </div>
+      ${canPredict ? `
+      <div class="pred-btns">
+        <button class="pred-btn ${pred==='home'?'selected-home':''}" onclick="predict(${m.id},'home',this)">${m.homeFlag||''} ${m.home} מנצחת</button>
+        <button class="pred-btn ${pred==='draw'?'selected-draw':''}" onclick="predict(${m.id},'draw',this)">תיקו</button>
+        <button class="pred-btn ${pred==='away'?'selected-away':''}" onclick="predict(${m.id},'away',this)">${m.away} מנצחת ${m.awayFlag||''}</button>
+      </div>` :
+      m.status === 'live' ? `<div style="font-size:13px;color:#c41e3a;margin-top:8px">🔴 המשחק בעיצומו — ניחושים נסגרו</div>` :
+      m.status === 'finished' ? `
+      <div class="pred-btns">
+        <button class="pred-btn ${homeCorrect?'correct':homeWrong?'wrong':pred==='home'?'selected-home':''}" disabled>${m.homeFlag||''} ${m.home}</button>
+        <button class="pred-btn ${drawCorrect?'correct':drawWrong?'wrong':pred==='draw'?'selected-draw':''}" disabled>תיקו</button>
+        <button class="pred-btn ${awayCorrect?'correct':awayWrong?'wrong':pred==='away'?'selected-away':''}" disabled>${m.away} ${m.awayFlag||''}</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function predict(matchId, result, btn) {
+  if (!currentUser) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(API + '/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: currentUser.email, matchId, prediction: result })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    myPredictions[matchId] = result;
+
+    // Update button styles
+    const card = btn.closest('.card');
+    card.querySelectorAll('.pred-btn').forEach(b => {
+      b.classList.remove('selected-home', 'selected-draw', 'selected-away');
+      b.disabled = false;
+    });
+    btn.classList.add(result === 'home' ? 'selected-home' : result === 'draw' ? 'selected-draw' : 'selected-away');
+
+    toast('✅ ניחוש נשמר!');
+    updateStats();
+  } catch(e) {
+    toast('❌ ' + (e.message || 'שגיאה'));
+    btn.disabled = false;
+  }
+}
+
+async function updateStats() {
+  const total = Object.keys(myPredictions).length;
+  const correct = allMatches.filter(m => m.status === 'finished' && myPredictions[m.id] === m.result).length;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('my-stats').style.display = total > 0 ? 'grid' : 'none';
+
+  try {
+    const lb = await fetch(API + '/api/leaderboard').then(r => r.json());
+    const rank = lb.findIndex(u => u.email === currentUser.email) + 1;
+    document.getElementById('s-rank').textContent = rank > 0 ? '#' + rank : '#-';
+  } catch(e) {}
+}
+
+async function loadLeaderboard() {
+  document.getElementById('lb-list').innerHTML = '<div class="loading"><span class="spinner"></span> טוען...</div>';
+  try {
+    const lb = await fetch(API + '/api/leaderboard').then(r => r.json());
+    if (lb.length === 0) {
+      document.getElementById('lb-list').innerHTML = '<div class="empty">אין משתתפים עדיין</div>';
+      return;
+    }
+    document.getElementById('lb-list').innerHTML = lb.map((u, i) => {
+      const initials = u.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+      const rc = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+      const rankStr = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1;
+      const isMine = currentUser && u.email === currentUser.email;
+      return `<div class="lb-row" style="${isMine?'background:#f0f7f0;margin:0 -4px;padding:10px 4px;border-radius:8px':''}">
+        <div class="rank-circle ${rc}">${rankStr}</div>
+        <div class="avatar">${initials}</div>
+        <div class="lb-info">
+          <div class="lb-name">${u.name} ${isMine?'(את/ה)':''}</div>
+          <div class="lb-email">${u.email}${u.dept?' · '+u.dept:''} · ${u.total} ניחושים</div>
+        </div>
+        <div style="text-align:left">
+          <div class="lb-pts">${u.points} נק'</div>
+          <span class="change ch-eq">—</span>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    document.getElementById('lb-list').innerHTML = '<div class="empty">⚠️ שגיאה בטעינת הדירוג</div>';
+  }
+}
+
+async function loadAdminUsers() {
+  try {
+    const lb = await fetch(API + '/api/leaderboard').then(r => r.json());
+    document.getElementById('admin-users').innerHTML = lb.length === 0
+      ? '<div class="empty">אין משתתפים עדיין</div>'
+      : lb.map((u, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px">
+          <div><strong>${u.name}</strong><br><span style="color:#888">${u.email}${u.dept?' · '+u.dept:''}</span></div>
+          <div style="text-align:left"><strong style="color:#1a472a">${u.points} נק'</strong><br><span style="color:#888">#${i+1}</span></div>
+        </div>`).join('');
+  } catch(e) {}
+}
+
+async function register() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const dept = document.getElementById('reg-dept').value.trim();
+  if (!name || !email) { toast('יש למלא שם ואימייל'); return; }
+  if (!email.includes('@')) { toast('כתובת אימייל לא תקינה'); return; }
+
+  try {
+    const res = await fetch(API + '/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, dept })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    currentUser = data.user;
+    localStorage.setItem('mundial_user', JSON.stringify(currentUser));
+    updateUserUI();
+    document.getElementById('reg-form-card').style.display = 'none';
+    document.getElementById('reg-success').style.display = 'block';
+    toast(data.existing ? 'ברוכ/ה השב/ה! 👋' : 'נרשמת בהצלחה! 🎉');
+  } catch(e) {
+    toast('❌ ' + (e.message || 'שגיאה ברישום'));
+  }
+}
+
+loadUser();
+loadMatches();
+</script>
+</body>
+</html>
