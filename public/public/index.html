@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מונדיאל 2026 – פנדור</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#EDEDEA;direction:rtl;color:#222}
+a{color:inherit;text-decoration:none}
+.app{max-width:720px;margin:0 auto;min-height:100vh;background:#fff;box-shadow:0 0 30px rgba(0,0,0,0.06)}
+
+.hero{position:relative;background:#2c2c2a;overflow:hidden;padding-top:46px}
+.ball-bg{position:absolute;top:-60px;left:-80px;opacity:0.07;pointer-events:none}
+.ball-bg2{position:absolute;bottom:-40px;right:-60px;opacity:0.05;pointer-events:none}
+.stripe{position:absolute;top:0;left:0;right:0;height:4px;background:#E8631A}
+.hero-content{position:relative;z-index:2;padding:14px 24px 18px}
+.eyebrow{font-size:11px;color:#E8631A;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+.headline{font-size:26px;font-weight:600;color:#fff;line-height:1.15;margin-bottom:4px}
+.headline em{color:#E8631A;font-style:normal}
+.sub{font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:16px}
+.cta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button.cta-main{background:#E8631A!important;border:none!important;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+button.cta-main,button.cta-main *{color:#fff!important}
+button.cta-main:hover{background:#d05510!important}
+button.cta-sec{background:transparent!important;border:1px solid rgba(255,255,255,0.35)!important;padding:9px 18px;border-radius:8px;font-size:14px;cursor:pointer}
+button.cta-sec,button.cta-sec *{color:#fff!important}
+button.cta-sec:hover{border-color:rgba(255,255,255,0.65)!important;background:rgba(255,255,255,0.08)!important}
+.logo-area{position:absolute;top:14px;right:22px;z-index:3;display:flex;align-items:center;gap:7px}
+.logo-text{color:#fff;font-size:14px;font-weight:600;letter-spacing:0.3px;white-space:nowrap}
+.logo-text span{color:#E8631A}
+.pill-wc{position:absolute;top:14px;left:22px;z-index:3;background:#E8631A;color:#fff;font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px;letter-spacing:0.5px;white-space:nowrap}
+
+.bounce-wrap{position:absolute;bottom:10px;left:36px;width:36px;height:36px;z-index:4}
+.bounce-shadow{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:24px;height:6px;background:rgba(0,0,0,0.35);border-radius:50%;animation:shadowpulse 1.8s ease-in-out infinite}
+@keyframes shadowpulse{0%,100%{transform:translateX(-50%) scale(1);opacity:0.35}50%{transform:translateX(-50%) scale(0.6);opacity:0.15}}
+.bounce-ball{animation:bounce 1.8s ease-in-out infinite,spin 1.8s linear infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.stats-strip{background:#1a1a18;padding:12px 24px;display:flex;border-top:1px solid rgba(232,99,26,0.3)}
+.stat{flex:1;text-align:center;border-left:1px solid rgba(255,255,255,0.07)}
+.stat:first-child{border-left:none}
+.stat-n{font-size:18px;font-weight:600;color:#E8631A}
+.stat-l{font-size:10px;color:rgba(255,255,255,0.4);margin-top:1px}
+
+.tabs{display:flex;background:#fff;border-bottom:1px solid #e5e5e5;overflow-x:auto}
+.tab{padding:13px 16px;font-size:14px;border:none;background:none;cursor:pointer;color:#666;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:#E8631A;border-bottom-color:#E8631A;font-weight:600}
+
+.body{padding:16px;max-width:680px;margin:0 auto}
+.screen{display:none}.screen.on{display:block}
+.card{background:#fff;border:1px solid #ECECE8;border-radius:12px;padding:1.1rem;margin-bottom:12px}
+.sec-title{font-size:14px;font-weight:600;margin-bottom:12px}
+
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.metric{background:#F7F7F4;border-radius:10px;padding:14px;text-align:center}
+.metric-n{font-size:24px;font-weight:600;color:#993C1D}
+.metric-l{font-size:12px;color:#777;margin-top:2px}
+
+.match-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0ee}
+.match-row:last-child{border:none}
+.fl{display:inline-block;vertical-align:middle;flex-shrink:0}
+.match-teams{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;flex-wrap:wrap}
+.match-vs{color:#aaa;font-weight:400;font-size:12px}
+.match-sub{font-size:12px;color:#888;margin-top:2px}
+.match-right{text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+
+.pill{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;display:inline-block;white-space:nowrap}
+.pill-live{background:#FCEBEB;color:#A32D2D}
+.pill-soon{background:#E6F1FB;color:#0C447C}
+.pill-done{background:#F0F0EE;color:#777}
+.score{font-size:13px;font-weight:600;color:#712B13;background:#FAECE7;padding:2px 8px;border-radius:12px}
+
+.pred-row{display:flex;gap:6px;margin-top:8px}
+.pb{flex:1;padding:8px 4px;border:1px solid #ddd;border-radius:8px;background:none;cursor:pointer;font-size:12px;color:#555;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px}
+.pb:hover{background:#f5f5f5}
+.pb.ph{background:#2c2c2a;color:#fff;border-color:#2c2c2a}
+.pb.pd{background:#5F5E5A;color:#fff;border-color:#5F5E5A}
+.pb.pa{background:#E8631A;color:#fff;border-color:#E8631A}
+.pb.ok{background:#EAF3DE;color:#27500A;border-color:#3B6D11}
+.pb.no{background:#FCEBEB;color:#791F1F;border-color:#A32D2D}
+.pb:disabled{cursor:default;opacity:0.85}
+
+.lb-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0ee}
+.lb-row:last-child{border:none}
+.rank{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:#F0F0EE;color:#777;flex-shrink:0}
+.rank.g{background:#FAEEDA;color:#633806}
+.rank.s{background:#D3D1C7;color:#2C2C2A}
+.rank.b{background:#F5C4B3;color:#712B13}
+.av{width:36px;height:36px;border-radius:50%;background:#FAECE7;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#712B13;flex-shrink:0}
+.av.me{background:#EAF3DE;color:#27500A}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-sub{font-size:12px;color:#888}
+.lb-pts{font-size:17px;font-weight:600;color:#993C1D}
+
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fg label{font-size:13px;color:#555}
+.fg input{width:100%;padding:9px 12px;font-size:14px;border:1px solid #ddd;border-radius:8px;direction:rtl}
+.fg input:focus{outline:none;border-color:#E8631A}
+.btn-g{background:#E8631A!important;border:none!important;padding:11px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+.btn-g,.btn-g *{color:#fff!important}
+.btn-g:hover{background:#d05510!important}
+.ok-box{text-align:center;padding:1.5rem}
+.toast-bar{background:#2c2c2a;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;text-align:center;margin-bottom:12px;display:none}
+.locked-note{font-size:12px;color:#aaa;margin-top:8px;text-align:center}
+.empty{text-align:center;padding:2.5rem 1rem;color:#888;font-size:14px}
+.loading{text-align:center;padding:2.5rem;color:#888;font-size:14px}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #ddd;border-top-color:#E8631A;border-radius:50%;animation:spin2 0.7s linear infinite;vertical-align:middle;margin-left:8px}
+@keyframes spin2{to{transform:rotate(360deg)}}
+.user-pill{position:fixed;bottom:16px;left:16px;background:#2c2c2a;color:#fff;font-size:12px;padding:7px 14px;border-radius:20px;cursor:pointer;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.2)}
+
+@media(max-width:480px){.pred-row{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<div class="hero">
+  <div class="stripe"></div>
+  <div class="pill-wc">FIFA WORLD CUP 2026</div>
+  <div class="logo-area">
+    <svg width="18" height="18" viewBox="0 0 22 22"><rect x="2" y="2" width="8" height="18" rx="1.5" fill="#E8631A"/><rect x="2" y="14" width="18" height="6" rx="1.5" fill="#E8631A"/></svg>
+    <div class="logo-text">דלתות <span>פנדור</span></div>
+  </div>
+
+  <svg class="ball-bg" width="340" height="340" viewBox="0 0 420 420">
+    <circle cx="210" cy="210" r="200" fill="none" stroke="white" stroke-width="12"/>
+    <polygon points="210,30 252,95 330,95 280,148 300,228 210,185 120,228 140,148 90,95 168,95" fill="none" stroke="white" stroke-width="8"/>
+    <polygon points="210,185 280,148 310,220 265,280 155,280 110,220 140,148" fill="none" stroke="white" stroke-width="7"/>
+    <line x1="210" y1="30" x2="210" y2="185" stroke="white" stroke-width="5"/>
+  </svg>
+  <svg class="ball-bg2" width="220" height="220" viewBox="0 0 300 300">
+    <circle cx="150" cy="150" r="140" fill="none" stroke="white" stroke-width="10"/>
+    <polygon points="150,22 184,73 238,73 200,108 215,163 150,133 85,163 100,108 62,73 116,73" fill="none" stroke="white" stroke-width="6"/>
+  </svg>
+
+  <div class="bounce-wrap">
+    <div class="bounce-shadow"></div>
+    <svg class="bounce-ball" width="32" height="32" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14.5" fill="#fff" stroke="#2c2c2a" stroke-width="1"/>
+      <polygon points="16,5 21,9 19,15 13,15 11,9" fill="#2c2c2a"/>
+      <polygon points="16,15 19,15 21,21 16,24 11,21 13,15" fill="none" stroke="#2c2c2a" stroke-width="1"/>
+      <line x1="16" y1="5" x2="16" y2="2.5" stroke="#2c2c2a" stroke-width="1"/>
+      <line x1="21" y1="9" x2="23.5" y2="7" stroke="#2c2c2a" stroke-width="1"/>
+      <line x1="19" y1="15" x2="21" y2="21" stroke="#2c2c2a" stroke-width="1"/>
+      <line x1="13" y1="15" x2="11" y2="21" stroke="#2c2c2a" stroke-width="1"/>
+      <line x1="11" y1="9" x2="8.5" y2="7" stroke="#2c2c2a" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="eyebrow">תחרות ניחושים פנימית</div>
+    <div class="headline">מונדיאל 2026<br><em>פנדור מנצח</em></div>
+    <div class="sub">נחש תוצאות, צבור נקודות, עלה בדירוג</div>
+    <div class="cta-row">
+      <button class="cta-main" onclick="go('join',null)">הצטרף/י לתחרות</button>
+      <button class="cta-sec" onclick="go('board',null)">צפה בדירוג</button>
+    </div>
+  </div>
+</div>
+
+<div class="stats-strip">
+  <div class="stat"><div class="stat-n" id="hs-players">–</div><div class="stat-l">משתתפים</div></div>
+  <div class="stat"><div class="stat-n">48</div><div class="stat-l">קבוצות</div></div>
+  <div class="stat"><div class="stat-n">3</div><div class="stat-l">נק' לניחוש נכון</div></div>
+  <div class="stat"><div class="stat-n">19/7</div><div class="stat-l">גמר המונדיאל</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="go('home',this)">🏠 ראשי</button>
+  <button class="tab" onclick="go('matches',this)">⚽ משחקים</button>
+  <button class="tab" onclick="go('board',this)">🏆 דירוג</button>
+  <button class="tab" id="join-tab" onclick="go('join',this)">✉️ הצטרף/י</button>
+</div>
+
+<div class="body">
+<div id="toast-bar" class="toast-bar"></div>
+
+<div class="screen on" id="sc-home">
+  <div class="metrics">
+    <div class="metric"><div class="metric-n" id="hm-finished">–</div><div class="metric-l">משחקים שהסתיימו</div></div>
+    <div class="metric"><div class="metric-n" id="hm-players">–</div><div class="metric-l">משתתפים</div></div>
+    <div class="metric"><div class="metric-n" id="hm-preds">–</div><div class="metric-l">ניחושים שנשמרו</div></div>
+  </div>
+  <div class="card">
+    <div class="sec-title">משחקים קרובים</div>
+    <div id="home-matches"><div class="loading"><span class="spinner"></span> טוען...</div></div>
+  </div>
+  <div class="card" id="home-my-card" style="display:none">
+    <div class="sec-title">המיקום שלי</div>
+    <div id="home-my-rank"></div>
+  </div>
+  <div class="card" id="home-login-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div><div style="font-size:15px;font-weight:600;margin-bottom:4px">הצטרף/י לתחרות</div><div style="font-size:13px;color:#888">נחש תוצאות, צבור נקודות</div></div>
+      <button class="btn-g" style="width:auto;padding:9px 18px" onclick="go('join',document.querySelectorAll('.tab')[3])">הצטרף/י</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="sc-matches">
+  <div class="card">
+    <div class="sec-title">כל המשחקים</div>
+    <div id="all-matches"><div class="loading"><span class="spinner"></span> טוען...</div></div>
+    <p class="locked-note">📡 תוצאות מתעדכנות אוטומטית</p>
+  </div>
+</div>
+
+<div class="screen" id="sc-board">
+  <div class="card">
+    <div class="sec-title">טבלת דירוג</div>
+    <div id="lb"><div class="loading"><span class="spinner"></span> טוען...</div></div>
+  </div>
+</div>
+
+<div class="screen" id="sc-join">
+  <div class="card" id="join-form">
+    <div style="font-size:15px;font-weight:600;margin-bottom:4px">הצטרפות לתחרות</div>
+    <div style="font-size:13px;color:#888;margin-bottom:16px">הירשם/י עם מייל העבודה שלך מפנדור</div>
+    <div class="fg"><label>שם מלא</label><input id="r-name" type="text" placeholder="ישראל ישראלי"></div>
+    <div class="fg"><label>מייל עבודה</label><input id="r-email" type="email" placeholder="israel@pandor.co.il"></div>
+    <div class="fg"><label>מחלקה (אופציונלי)</label><input id="r-dept" type="text" placeholder="פיתוח / שיווק / כספים..."></div>
+    <button class="btn-g" onclick="doRegister()">הצטרפ/י עכשיו</button>
+  </div>
+  <div class="ok-box" id="join-ok" style="display:none">
+    <div style="font-size:40px;margin-bottom:8px">✅</div>
+    <div style="font-size:16px;font-weight:600;margin:10px 0 4px">ברוכ/ה הבאה!</div>
+    <div style="font-size:13px;color:#888;margin-bottom:16px">עכשיו תוכל/י לנחש משחקים ולהתחרות</div>
+    <button class="btn-g" style="max-width:180px;margin:0 auto" onclick="go('matches',document.querySelectorAll('.tab')[1])">לנחש עכשיו</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div class="user-pill" id="user-pill" style="display:none" onclick="logout()"></div>
+
+<script>
+const API = '';
+let user = null, allMatches = [], myPreds = {};
+
+function flagSVG(name, size){
+  size = size || 18;
+  const w = size, h = Math.round(size*0.7);
+  const F = {
+    'Mexico':'<rect width="30" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+    'Canada':'<rect width="30" height="20" fill="#fff"/><rect width="7" height="20" fill="#FF0000"/><rect x="23" width="7" height="20" fill="#FF0000"/>',
+    'USA':'<rect width="30" height="20" fill="#B22234"/><rect y="1.5" width="30" height="1.5" fill="#fff"/><rect y="7.7" width="30" height="1.5" fill="#fff"/><rect y="13.9" width="30" height="1.5" fill="#fff"/><rect width="13" height="10.8" fill="#3C3B6E"/>',
+    'Brazil':'<rect width="30" height="20" fill="#009639"/><polygon points="15,3 27,10 15,17 3,10" fill="#FEDF00"/><circle cx="15" cy="10" r="4.2" fill="#002776"/>',
+    'Argentina':'<rect width="30" height="6.6" fill="#74ACDF"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#74ACDF"/>',
+    'Spain':'<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+    'Portugal':'<rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#FF0000"/>',
+    'France':'<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/>',
+    'Germany':'<rect width="30" height="6.6" fill="#000"/><rect y="6.6" width="30" height="6.6" fill="#DD0000"/><rect y="13.4" width="30" height="6.6" fill="#FFCE00"/>',
+    'England':'<rect width="30" height="20" fill="#fff"/><rect x="12" width="6" height="20" fill="#CF142B"/><rect y="7" width="30" height="6" fill="#CF142B"/>',
+    'Netherlands':'<rect width="30" height="6.6" fill="#AE1C28"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#21468B"/>',
+    'Belgium':'<rect width="10" height="20" fill="#000"/><rect x="10" width="10" height="20" fill="#FAE042"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+    'Croatia':'<rect width="30" height="6.6" fill="#FF0000"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#171796"/>',
+    'Morocco':'<rect width="30" height="20" fill="#C1272D"/>',
+    'Japan':'<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.5" fill="#BC002D"/>',
+    'South Korea':'<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="4" fill="#CD2E3A"/>',
+    'Senegal':'<rect width="10" height="20" fill="#00853F"/><rect x="10" width="10" height="20" fill="#FDEF42"/><rect x="20" width="10" height="20" fill="#E31B23"/>',
+    'Switzerland':'<rect width="30" height="20" fill="#FF0000"/><rect x="12" y="6" width="6" height="8" fill="#fff"/><rect x="9" y="9" width="12" height="2" fill="#fff"/>',
+    'Uruguay':'<rect width="30" height="20" fill="#fff"/><rect y="2.2" width="30" height="2.2" fill="#0038A8"/><rect y="6.6" width="30" height="2.2" fill="#0038A8"/><rect y="11" width="30" height="2.2" fill="#0038A8"/>',
+    'Colombia':'<rect width="30" height="10" fill="#FCD116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#CE1126"/>',
+    'Ecuador':'<rect width="30" height="6.6" fill="#FFDD00"/><rect y="6.6" width="30" height="6.6" fill="#0038A8"/><rect y="13.4" width="30" height="6.6" fill="#EF3340"/>',
+    'Poland':'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>',
+    'Austria':'<rect width="30" height="6.6" fill="#ED2939"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#ED2939"/>',
+    'Norway':'<rect width="30" height="20" fill="#EF2B2D"/>',
+    'Sweden':'<rect width="30" height="20" fill="#005293"/>',
+    'Denmark':'<rect width="30" height="20" fill="#C8102E"/>',
+    'Italy':'<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+    'Tunisia':'<rect width="30" height="20" fill="#E70013"/><circle cx="15" cy="10" r="5" fill="#fff"/>',
+    'Egypt':'<rect width="30" height="6.6" fill="#CE1126"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#000"/>',
+    'Ghana':'<rect width="30" height="6.6" fill="#CE1126"/><rect y="6.6" width="30" height="6.6" fill="#FCD116"/><rect y="13.4" width="30" height="6.6" fill="#006B3F"/>',
+    'Algeria':'<rect width="15" height="20" fill="#fff"/><rect x="15" width="15" height="20" fill="#006233"/>',
+    'Saudi Arabia':'<rect width="30" height="20" fill="#006C35"/>',
+    'Iran':'<rect width="30" height="6.6" fill="#239F40"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#DA0000"/>',
+    'Qatar':'<rect width="30" height="20" fill="#8D1B3D"/><rect width="10" height="20" fill="#fff"/>',
+    'Jordan':'<rect width="30" height="6.6" fill="#000"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#007A3D"/>',
+    'Iraq':'<rect width="30" height="6.6" fill="#CE1126"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#000"/>',
+    'Uzbekistan':'<rect width="30" height="6.6" fill="#0099B5"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#1EB53A"/>',
+    'Australia':'<rect width="30" height="20" fill="#00008B"/><rect width="15" height="10" fill="#00247D"/>',
+    'New Zealand':'<rect width="30" height="20" fill="#00247D"/>',
+    'Haiti':'<rect width="30" height="10" fill="#00209F"/><rect y="10" width="30" height="10" fill="#D21034"/>',
+    'Panama':'<rect width="15" height="10" fill="#fff"/><rect x="15" width="15" height="10" fill="#DA121A"/><rect y="10" width="15" height="10" fill="#0038A8"/><rect x="15" y="10" width="15" height="10" fill="#fff"/>',
+    'Cape Verde':'<rect width="30" height="20" fill="#003893"/><rect y="13" width="30" height="2" fill="#fff"/>',
+    'South Africa':'<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.6" fill="#002395"/><rect y="13.4" width="30" height="6.6" fill="#DE3831"/>',
+    'DR Congo':'<rect width="30" height="20" fill="#007FFF"/><rect y="17" width="30" height="3" fill="#CE1021"/><rect y="0" width="30" height="3" fill="#CE1021"/>',
+    'Ivory Coast':'<rect width="10" height="20" fill="#FF8200"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#009E60"/>',
+    'Curaçao':'<rect width="30" height="20" fill="#002B7F"/>',
+    'Paraguay':'<rect width="30" height="6.6" fill="#D52B1E"/><rect y="6.6" width="30" height="6.6" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#0038A8"/>',
+    'Czechia':'<rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#D7141A"/><polygon points="0,0 15,10 0,20" fill="#11457E"/>',
+    'Scotland':'<rect width="30" height="20" fill="#005EB8"/>',
+    'Turkey':'<rect width="30" height="20" fill="#E30A17"/>'
+  };
+  const inner = F[name];
+  if (!inner) return '<span class="fl" style="display:inline-block;width:'+w+'px;height:'+h+'px;background:#ddd;border-radius:2px;vertical-align:middle"></span>';
+  return '<svg class="fl" width="'+w+'" height="'+h+'" viewBox="0 0 30 20" style="border:1px solid rgba(0,0,0,0.1);border-radius:2px">'+inner+'</svg>';
+}
+
+function loadUser(){
+  try{
+    const u = localStorage.getItem('pandor_mundial_user');
+    if(u) user = JSON.parse(u);
+  }catch(e){}
+  updateUserUI();
+}
+function updateUserUI(){
+  const pill = document.getElementById('user-pill');
+  const navReg = document.getElementById('join-tab');
+  if(user){
+    pill.style.display='block';
+    pill.textContent='👋 '+user.name+' (התנתק/י)';
+    navReg.textContent='✅ '+user.name.split(' ')[0];
+  } else {
+    pill.style.display='none';
+    navReg.textContent='✉️ הצטרף/י';
+  }
+}
+function logout(){
+  if(!confirm('להתנתק?')) return;
+  localStorage.removeItem('pandor_mundial_user');
+  user=null; updateUserUI(); go('home',document.querySelectorAll('.tab')[0]);
+  toast('התנתקת');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast-bar');
+  t.textContent=msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none',2600);
+}
+
+function go(sc,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sc-'+sc).classList.add('on');
+  const idx={home:0,matches:1,board:2,join:3}[sc];
+  document.querySelectorAll('.tab')[idx].classList.add('on');
+  if(sc==='home') loadHome();
+  if(sc==='matches') loadMatches();
+  if(sc==='board') loadBoard();
+}
+
+async function fetchMatches(){
+  try{
+    const res = await fetch(API+'/api/matches');
+    allMatches = await res.json();
+  }catch(e){ allMatches = []; }
+  return allMatches;
+}
+
+async function fetchMyPreds(){
+  if(!user) return {};
+  try{
+    const res = await fetch(API+'/api/my-predictions?email='+encodeURIComponent(user.email));
+    myPreds = await res.json();
+  }catch(e){ myPreds = {}; }
+  return myPreds;
+}
+
+async function fetchLeaderboard(){
+  try{
+    const res = await fetch(API+'/api/leaderboard');
+    return await res.json();
+  }catch(e){ return []; }
+}
+
+async function loadHome(){
+  const matches = await fetchMatches();
+  await fetchMyPreds();
+  const lb = await fetchLeaderboard();
+
+  document.getElementById('hs-players').textContent = lb.length;
+  document.getElementById('hm-players').textContent = lb.length;
+  document.getElementById('hm-finished').textContent = matches.filter(m=>m.status==='finished').length;
+  const totalPreds = lb.reduce((a,u)=>a+(u.total||0),0);
+  document.getElementById('hm-preds').textContent = totalPreds;
+
+  const upcoming = matches.filter(m=>m.status!=='finished').slice(0,4);
+  document.getElementById('home-matches').innerHTML = upcoming.length
+    ? upcoming.map(m=>matchRowHTML(m)).join('')
+    : '<div class="empty">אין משחקים קרובים כרגע</div>';
+
+  if(user){
+    document.getElementById('home-login-card').style.display='none';
+    document.getElementById('home-my-card').style.display='block';
+    const rank = lb.findIndex(u=>u.email===user.email)+1;
+    const me = lb.find(u=>u.email===user.email);
+    const pts = me?me.points:0, total = me?me.total:0;
+    document.getElementById('home-my-rank').innerHTML = '<div style="display:flex;align-items:center;gap:12px"><div class="rank '+(rank===1?'g':rank===2?'s':rank===3?'b':'')+'" style="width:40px;height:40px;font-size:16px">'+(rank>0?'#'+rank:'-')+'</div><div><div style="font-size:15px;font-weight:600">'+user.name+'</div><div style="font-size:13px;color:#888">'+pts+' נקודות · '+total+' ניחושים</div></div></div>';
+  } else {
+    document.getElementById('home-login-card').style.display='block';
+    document.getElementById('home-my-card').style.display='none';
+  }
+}
+
+function matchRowHTML(m){
+  const stLabel = m.status==='live' ? '<span class="pill pill-live">LIVE</span>' : m.status==='finished' ? '<span class="pill pill-done">הסתיים</span>' : '<span class="pill pill-soon">בקרוב</span>';
+  const scoreEl = m.status==='finished' && m.score ? '<span class="score">'+m.score+'</span>' : '';
+  const d = m.date ? new Date(m.date).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'short'}) : '';
+  return '<div class="match-row"><div><div class="match-teams">'+flagSVG(m.home,18)+' '+m.home+' <span class="match-vs">נגד</span> '+m.away+' '+flagSVG(m.away,18)+'</div><div class="match-sub">'+(m.group||'')+' '+(d?'· '+d:'')+'</div></div><div class="match-right">'+stLabel+scoreEl+'</div></div>';
+}
+
+async function loadMatches(){
+  const el = document.getElementById('all-matches');
+  if(!user){
+    el.innerHTML = '<div style="text-align:center;padding:2rem;color:#888"><div style="font-size:28px;margin-bottom:8px">🔒</div><div style="font-size:14px;margin-bottom:12px">התחבר/י כדי לנחש</div><button class="btn-g" style="max-width:150px;margin:0 auto" onclick="go(\'join\',document.querySelectorAll(\'.tab\')[3])">הצטרף/י</button></div>';
+    return;
+  }
+  el.innerHTML = '<div class="loading"><span class="spinner"></span> טוען...</div>';
+  const matches = await fetchMatches();
+  await fetchMyPreds();
+
+  el.innerHTML = matches.map(m=>{
+    const p = myPreds[m.id];
+    const canPred = m.status==='upcoming';
+    const isDone = m.status==='finished';
+    const hc=isDone&&p==='home'&&m.result==='home', dc=isDone&&p==='draw'&&m.result==='draw', ac=isDone&&p==='away'&&m.result==='away';
+    const hw=isDone&&p==='home'&&m.result!=='home', dw=isDone&&p==='draw'&&m.result!=='draw', aw=isDone&&p==='away'&&m.result!=='away';
+    const scoreEl = isDone && m.score ? '<span class="score">'+m.score+'</span>' : '';
+    const stLabel = m.status==='live' ? '<span class="pill pill-live">LIVE</span>' : isDone ? '<span class="pill pill-done">הסתיים</span>' : '<span class="pill pill-soon">בקרוב</span>';
+    const d = m.date ? new Date(m.date).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+
+    let btns;
+    if(canPred){
+      btns = '<div class="pred-row"><button class="pb '+(p==='home'?'ph':'')+'" onclick="setPred(\''+m.id+'\',\'home\',this)">'+flagSVG(m.home,16)+' '+m.home+'</button><button class="pb '+(p==='draw'?'pd':'')+'" onclick="setPred(\''+m.id+'\',\'draw\',this)">תיקו</button><button class="pb '+(p==='away'?'pa':'')+'" onclick="setPred(\''+m.id+'\',\'away\',this)">'+m.away+' '+flagSVG(m.away,16)+'</button></div>';
+    } else if(isDone){
+      btns = '<div class="pred-row"><button class="pb '+(hc?'ok':hw?'no':p==='home'?'ph':'')+'" disabled>'+flagSVG(m.home,16)+' '+m.home+'</button><button class="pb '+(dc?'ok':dw?'no':p==='draw'?'pd':'')+'" disabled>תיקו</button><button class="pb '+(ac?'ok':aw?'no':p==='away'?'pa':'')+'" disabled>'+m.away+' '+flagSVG(m.away,16)+'</button></div>';
+    } else {
+      btns = '<div class="locked-note">המשחק בעיצומו — ניחושים נסגרו</div>';
+    }
+    return '<div style="padding:12px 0;border-bottom:1px solid #f0f0ee"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px"><div><div class="match-teams">'+flagSVG(m.home,18)+' '+m.home+' <span class="match-vs">נגד</span> '+m.away+' '+flagSVG(m.away,18)+'</div><div class="match-sub">'+(m.group||'')+' '+(d?'· '+d:'')+'</div></div><div style="display:flex;align-items:center;gap:6px">'+scoreEl+stLabel+'</div></div>'+btns+'</div>';
+  }).join('') || '<div class="empty">אין משחקים זמינים</div>';
+}
+
+async function setPred(matchId, result, btn){
+  if(!user) return;
+  btn.disabled = true;
+  try{
+    const res = await fetch(API+'/api/predict',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email:user.email, matchId:matchId, prediction:result})
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error||'שגיאה');
+    myPreds[matchId] = result;
+    const row = btn.closest('.pred-row');
+    row.querySelectorAll('.pb').forEach(function(b){b.classList.remove('ph','pd','pa'); b.disabled=false;});
+    btn.classList.add(result==='home'?'ph':result==='draw'?'pd':'pa');
+    toast('ניחוש נשמר');
+  }catch(e){
+    toast('❌ '+(e.message||'שגיאה'));
+    btn.disabled = false;
+  }
+}
+
+async function loadBoard(){
+  const el = document.getElementById('lb');
+  el.innerHTML = '<div class="loading"><span class="spinner"></span> טוען...</div>';
+  const lb = await fetchLeaderboard();
+  if(!lb.length){
+    el.innerHTML = '<div class="empty">אין משתתפים עדיין — הזמן/י את הצוות!</div>';
+    return;
+  }
+  el.innerHTML = lb.map(function(u,i){
+    const ini = u.name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+    const rc = i===0?'g':i===1?'s':i===2?'b':'';
+    const isMe = user && u.email===user.email;
+    return '<div class="lb-row" style="'+(isMe?'background:#EAF3DE;margin:0 -4px;padding:10px 4px;border-radius:8px':'')+'"><div class="rank '+rc+'">'+(i+1)+'</div><div class="av '+(isMe?'me':'')+'">'+ini+'</div><div class="lb-info"><div class="lb-name">'+u.name+(isMe?' (את/ה)':'')+'</div><div class="lb-sub">'+u.email+(u.dept?' · '+u.dept:'')+' · '+(u.total||0)+' ניחושים</div></div><div style="text-align:left"><div class="lb-pts">'+(u.points||0)+'</div><div style="font-size:11px;color:#bbb">נק\'</div></div></div>';
+  }).join('');
+}
+
+async function doRegister(){
+  const name = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const dept = document.getElementById('r-dept').value.trim();
+  if(!name||!email){ toast('יש למלא שם ואימייל'); return; }
+  if(!email.includes('@')){ toast('מייל לא תקין'); return; }
+
+  try{
+    const res = await fetch(API+'/api/register',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name:name,email:email,dept:dept})
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error||'שגיאה');
+    user = data.user;
+    localStorage.setItem('pandor_mundial_user', JSON.stringify(user));
+    updateUserUI();
+    document.getElementById('join-form').style.display='none';
+    document.getElementById('join-ok').style.display='block';
+    toast(data.existing ? 'ברוכ/ה השב/ה 👋' : 'נרשמת בהצלחה! 🎉');
+  }catch(e){
+    toast('❌ '+(e.message||'שגיאה ברישום'));
+  }
+}
+
+loadUser();
+loadHome();
+</script>
+</body>
+</html>
